@@ -32,7 +32,7 @@ jobs:
           git patch xz bzip2 tar which findutils diffutils
       - uses: actions/checkout@v5
       - id: key
-        run: echo "key=conan-${{ runner.os }}-fedora45-${{ hashFiles('conanfile.py', 'conan/**') }}" >> "$GITHUB_OUTPUT"
+        run: echo "key=conan-${{ runner.os }}-fedora45-${{ hashFiles('conanfile.py', 'conan.lock', 'conan/**') }}" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache@v4
         with:
