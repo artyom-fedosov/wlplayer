@@ -1,0 +1,15 @@
+name: Set up build tools
+description: Conan, CMake (Fedora's is older than CMakeLists.txt needs) and the project's Conan recipes
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pip install "conan==$CONAN_VERSION"
+        curl -fsSL "https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION/cmake-$CMAKE_VERSION-linux-x86_64.tar.gz" \
+          | tar -xz -C /opt
+        echo "/opt/cmake-$CMAKE_VERSION-linux-x86_64/bin" >> "$GITHUB_PATH"
+        for recipe in conan/recipes/*/; do
+          version=$(python3 -c 'import sys, yaml; d = yaml.safe_load(open(sys.argv[1])); print(next(iter(d.get("sources") or d["patches"])))' "$recipe/conandata.yml")
+          conan export "$recipe" --version "$version"
+        done
