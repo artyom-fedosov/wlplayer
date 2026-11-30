@@ -1,0 +1,13 @@
+include(gcc16)
+
+[settings]
+compiler.cppstd=23
+# Dependencies in Release (fast decoding), the player itself in Debug.
+build_type=Release
+&:build_type=Debug
+# Debug info for stepping into GStreamer in gdb; still optimized (videoconvert
+# has no ORC here, so -O0 would be too slow).
+gstreamer/*:build_type=RelWithDebInfo
+gst-plugins-base/*:build_type=RelWithDebInfo
+gst-plugins-good/*:build_type=RelWithDebInfo
+gst-plugins-bad/*:build_type=RelWithDebInfo

@@ -1,0 +1,6 @@
+include(gcc16)
+
+[options]
+# glib's optional libelf support needs elfutils, whose autoreconf step fails
+# with Fedora's split-up Perl; it is only used by the gresource tool.
+glib/*:with_elf=False

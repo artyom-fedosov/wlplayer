@@ -1,0 +1,37 @@
+--- a/gst-libs/gst/wayland/gstwlwindow.c	2026-11-29 12:49:59.593511893 +0200
++++ b/gst-libs/gst/wayland/gstwlwindow.c	2026-11-29 12:49:59.617001042 +0200
+@@ -749,12 +749,12 @@
+     priv->video_width = priv->buffer_width = info->width;
+     priv->video_height = priv->buffer_height = info->height;
+ 
+-    /* we don't have video_width/height saved initially, so if we didn't have a
+-     * crop meta the width/height needs to be fixed from its reset value of 0 */
+-    if (crop.w == 0)
+-      crop.w = priv->video_width;
+-    if (crop.h == 0)
+-      crop.h = priv->video_height;
++    /* a new video size: show the whole frame (a crop meta below may narrow
++     * it again). Keeping the previous size would select a region outside a
++     * smaller frame, so after a resolution change the video would no longer
++     * fill the render rectangle. (As upstream does since.) */
++    crop.w = priv->video_width;
++    crop.h = priv->video_height;
+ 
+     needs_layout_update = TRUE;
+   }
+@@ -786,9 +786,12 @@
+   if (G_UNLIKELY (needs_layout_update)) {
+     wl_subsurface_set_sync (priv->video_subsurface);
+     gst_wl_window_resize_video_surface (self);
+-    gst_wl_window_set_opaque (self, info);
+-
+-    gst_wl_window_set_colorimetry (self, &info->colorimetry, minfo, linfo);
++    /* a layout update can come from the buffer alone (its video/crop meta)
++     * without new video info: keep opacity and colorimetry as they are */
++    if (info) {
++      gst_wl_window_set_opaque (self, info);
++      gst_wl_window_set_colorimetry (self, &info->colorimetry, minfo, linfo);
++    }
+   }
+ 
+   if (G_LIKELY (buffer)) {

@@ -1,0 +1,4 @@
+sources:
+  "1.28.1":
+    url: "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.1.tar.xz"
+    sha256: "738e26aee41b7a62050e40b81adc017a110a7f32d1ec49fa6a0300846c44368d"
